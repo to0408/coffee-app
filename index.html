@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a20">
+<title>コーヒー調整ノート</title>
+<style>
+  :root {
+    --bg: #f6f0e8;
+    --card: #fffaf4;
+    --text: #2e211a;
+    --muted: #7a6656;
+    --line: #e3d6c7;
+    --accent: #7b4a2a;
+    --accent-text: #fff;
+    --soft: #efe2d2;
+    --warn-bg: #fbeedb;
+    --warn: #8a5a12;
+    --danger: #a3372a;
+    --star: #c98a2b;
+    --shadow: 0 1px 3px rgba(60, 40, 20, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1714;
+      --card: #28211c;
+      --text: #f0e6dc;
+      --muted: #b09d8c;
+      --line: #3d332c;
+      --accent: #c8894f;
+      --accent-text: #1c1714;
+      --soft: #352b24;
+      --warn-bg: #3a2e1d;
+      --warn: #e6b86a;
+      --danger: #e2786a;
+      --star: #e6b15a;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h2 { font-size: 18px; margin: 20px 0 10px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    box-shadow: var(--shadow);
+  }
+  .note {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  .note strong { color: inherit; }
+
+  button { font: inherit; color: inherit; }
+  .btn {
+    display: block; width: 100%;
+    min-height: 56px;
+    border: none; border-radius: 14px;
+    background: var(--accent); color: var(--accent-text);
+    font-size: 18px; font-weight: 700;
+    margin: 14px 0; cursor: pointer;
+  }
+  .btn.secondary { background: var(--soft); color: var(--text); font-weight: 600; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn:active { opacity: .8; }
+
+  .choices { display: grid; gap: 10px; }
+  .choices.three { grid-template-columns: repeat(3, 1fr); }
+  .choice {
+    min-height: 60px;
+    border: 2px solid var(--line); border-radius: 14px;
+    background: var(--card);
+    font-size: 17px; font-weight: 600; cursor: pointer;
+    padding: 8px;
+  }
+  .choice.selected { border-color: var(--accent); background: var(--soft); }
+
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .label { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .setting-row .value { font-weight: 700; font-size: 18px; text-align: right; }
+  .setting-row .value small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 10px 0 10px 48px;
+    border-bottom: 1px solid var(--line);
+    min-height: 52px;
+  }
+  ol.steps li:last-child { border-bottom: none; }
+  ol.steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 10px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-text);
+    display: grid; place-items: center;
+    font-weight: 700;
+  }
+  ol.steps li b { display: block; font-size: 18px; }
+  ol.steps li span { color: var(--muted); font-size: 15px; }
+
+  /* tabs */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs button {
+    min-height: 66px; border: none; background: none;
+    font-size: 14px; color: var(--muted); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  nav.tabs button .ico { font-size: 22px; line-height: 1; }
+  nav.tabs button.active { color: var(--accent); font-weight: 700; }
+
+  /* records */
+  .bean-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .bean-name { font-weight: 700; font-size: 18px; }
+  .bean-sub { color: var(--muted); font-size: 14px; }
+  .stars { color: var(--star); letter-spacing: 1px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--soft); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+  .history { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 4px; }
+  .entry { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .entry:last-of-type { border-bottom: none; }
+  .entry-top { display: flex; justify-content: space-between; gap: 8px; }
+  .entry-memo { margin-top: 4px; font-size: 15px; white-space: pre-wrap; }
+  .changed { background: var(--accent); color: var(--accent-text); }
+  .row-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .small-btn {
+    flex: 1; min-height: 44px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 15px;
+  }
+  .small-btn.del { color: var(--danger); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+  /* form */
+  .form-field { margin: 16px 0; }
+  .form-field > label, .form-field > .flabel { display: block; font-weight: 600; margin-bottom: 6px; }
+  .form-field .opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+  input[type=text], input[type=date], input[type=number], textarea, select {
+    width: 100%; font: inherit; font-size: 17px;
+    padding: 12px; min-height: 50px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); color: var(--text);
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .seg button {
+    min-height: 50px; border-radius: 12px; border: 2px solid var(--line);
+    background: var(--card); cursor: pointer; font-size: 15px; padding: 4px;
+  }
+  .seg button.selected { border-color: var(--accent); background: var(--soft); font-weight: 700; }
+  .stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+  .stepper button {
+    height: 56px; border-radius: 12px; border: none;
+    background: var(--soft); font-size: 28px; font-weight: 700; cursor: pointer;
+  }
+  .stepper .sv { text-align: center; font-size: 22px; font-weight: 700; }
+  .stepper .sv small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .stepper input { text-align: center; font-size: 22px; font-weight: 700; }
+  .star-input { display: flex; gap: 4px; }
+  .star-input button {
+    flex: 1; height: 56px; border: none; background: none; cursor: pointer;
+    font-size: 34px; color: var(--line); padding: 0;
+  }
+  .star-input button.on { color: var(--star); }
+
+  .sheet {
+    position: fixed; inset: 0; z-index: 20;
+    background: var(--bg);
+    overflow-y: auto;
+    display: none;
+  }
+  .sheet.open { display: block; }
+  .sheet-head {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    padding: 8px 8px 8px 18px;
+  }
+  .sheet-head h2 { margin: 0; }
+  .close-btn { min-width: 56px; min-height: 48px; border: none; background: none; font-size: 16px; color: var(--accent); cursor: pointer; }
+  .sheet-body { padding: 4px 16px 40px; max-width: 560px; margin: 0 auto; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--text); color: var(--bg);
+    padding: 10px 18px; border-radius: 999px; font-size: 15px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header><h1 id="title">☕ 初期設定</h1></header>
+
+<main>
+  <!-- 画面1: 初期設定 -->
+  <section class="screen active" id="screen-start">
+    <p class="muted">豆の焙煎度を選んでください。</p>
+    <div class="choices three" id="roast-choices"></div>
+    <div id="start-result"></div>
+  </section>
+
+  <!-- 画面2: 直し方 -->
+  <section class="screen" id="screen-fix">
+    <div class="note"><strong>変えるのは1回に1か所だけ。</strong>挽き目を変えたら2杯以上いれてから判断します。</div>
+    <p class="muted">どんな味でしたか？</p>
+    <div class="choices" id="symptom-choices"></div>
+    <div id="fix-result"></div>
+  </section>
+
+  <!-- 画面3: 豆の記録 -->
+  <section class="screen" id="screen-log">
+    <button class="btn" id="new-record-btn">＋ 新しく記録する</button>
+    <div id="record-list"></div>
+    <h2>バックアップ</h2>
+    <p class="muted">記録はこのブラウザの中だけに保存されています。ときどき書き出しておくと安心です。</p>
+    <button class="btn secondary" id="export-btn">JSONファイルに書き出す</button>
+    <button class="btn secondary" id="import-btn">JSONファイルから読み込む</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="start" class="active"><span class="ico">🫘</span>初期設定</button>
+  <button data-tab="fix"><span class="ico">🔧</span>直し方</button>
+  <button data-tab="log"><span class="ico">📒</span>豆の記録</button>
+</nav>
+
+<!-- 記録フォーム -->
+<div class="sheet" id="form-sheet" role="dialog" aria-modal="true">
+  <div class="sheet-head">
+    <h2 id="form-title">新しい記録</h2>
+    <button class="close-btn" id="form-close">閉じる</button>
+  </div>
+  <div class="sheet-body">
+    <form id="record-form" autocomplete="off">
+      <div class="form-field"><label for="f-date">日付</label><input type="date" id="f-date" required></div>
+      <div class="form-field"><label for="f-name">豆の名前</label><input type="text" id="f-name" list="bean-names" placeholder="例: エチオピア イルガチェフェ" required></div>
+      <div class="form-field"><label for="f-shop">お店</label><input type="text" id="f-shop" list="shop-names" placeholder="例: 近所の自家焙煎店"></div>
+      <div class="form-field"><span class="flabel">焙煎度</span><div class="seg" id="f-roast"></div></div>
+      <div class="form-field"><label for="f-origin">産地 <span class="opt">(任意)</span></label><input type="text" id="f-origin" placeholder="例: エチオピア"></div>
+      <div class="form-field"><span class="flabel">メニュー</span><div class="seg" id="f-menu"></div></div>
+      <div class="form-field"><span class="flabel">挽き目 <span class="opt">(小さいほど細かい)</span></span><div class="stepper" id="f-grind"></div></div>
+      <div class="form-field"><span class="flabel">抽出温度</span><div class="stepper" id="f-temp"></div></div>
+      <div class="form-field"><span class="flabel">濃さ(豆の量)</span><div class="stepper" id="f-strength"></div></div>
+      <div class="form-field"><span class="flabel">抽出量(mL)</span><div class="stepper" id="f-volume"></div></div>
+      <div class="form-field"><span class="flabel">評価</span><div class="star-input" id="f-rating"></div></div>
+      <div class="form-field"><label for="f-memo">感想メモ</label><textarea id="f-memo" placeholder="例: 少し酸っぱい。次は挽き目を1つ細かく"></textarea></div>
+      <button type="submit" class="btn">保存する</button>
+      <button type="button" class="btn danger" id="form-delete" hidden>この記録を削除する</button>
+    </form>
+  </div>
+</div>
+
+<datalist id="bean-names"></datalist>
+<datalist id="shop-names"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- 定数 ----------
+  const STORAGE_KEY = 'coffeeNote.records.v1';
+  const GRIND_MIN = 1, GRIND_MAX = 7;
+  const TEMP_MIN = 1, TEMP_MAX = 4;
+  const VOL_MIN = 20, VOL_MAX = 180, VOL_STEP = 10;
+  const STRENGTH_LABELS = ['', 'マイルド', 'やや弱め', '中', 'やや強め', 'ストロング'];
+  const TEMP_LABELS = ['', '低い', 'やや低い', 'やや高い', '高い'];
+  const ROASTS = ['浅煎り', '中煎り', '深煎り'];
+  const MENUS = ['カフェ・ジャポーネ', 'エスプレッソ'];
+
+  const PRESETS = {
+    '浅煎り': {
+      grindText: '3〜4', tempText: 'レベル4', strengthText: '強め', volumeText: '少なめ',
+      grind: 3, temp: 4, strength: 4,
+      extra: '浅煎りは成分が出にくいので、細かめ・高温・強めで引き出します。'
+    },
+    '中煎り': {
+      grindText: '4〜5', tempText: 'レベル3', strengthText: '中〜やや強め', volumeText: 'お好みで',
+      grind: 4, temp: 3, strength: 3,
+      extra: ''
+    },
+    '深煎り': {
+      grindText: '5〜6', tempText: 'レベル2〜3', strengthText: '中', volumeText: '多めでもよい',
+      grind: 5, temp: 2, strength: 3,
+      extra: '深煎りは苦みが出やすいので、粗め・低めの温度から始めます。'
+    }
+  };
+
+  const SYMPTOMS = [
+    {
+      key: 'sour', label: '😖 酸っぱい・薄い', cause: '抽出不足(成分が出きっていない)',
+      steps: [
+        ['挽き目を1目盛細かく', '豆を挽いている最中に、つまみを1目盛だけ回す。2杯以上いれてから判断'],
+        ['温度を+1', '最高はレベル4'],
+        ['抽出量を減らす', '1杯ボタンに記憶させ直す']
+      ]
+    },
+    {
+      key: 'bitter', label: '😣 苦すぎ・えぐい', cause: '抽出過多(余計な成分まで出ている)',
+      steps: [
+        ['挽き目を1目盛粗く', '豆を挽いている最中に、つまみを1目盛だけ回す。2杯以上いれてから判断'],
+        ['温度を−1', '最低はレベル1'],
+        ['深煎りなら抽出量を増やす', '1杯ボタンに記憶させ直す']
+      ]
+    },
+    {
+      key: 'body', label: '😐 コクが足りない', cause: '豆の量が足りない',
+      steps: [
+        ['濃さを強めに', 'ダイヤルをストロング側へ少し回す'],
+        ['抽出量を減らす', '1杯ボタンに記憶させ直す']
+      ]
+    },
+    {
+      key: 'lukewarm', label: '🥶 ぬるい', cause: '温度が足りない',
+      steps: [
+        ['温度を+1', '最高はレベル4'],
+        ['カップを先にお湯で温める', 'お湯を入れて少し置き、捨ててから抽出']
+      ]
+    }
+  ];
+
+  // ---------- 便利関数 ----------
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const starsText = (n) => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '評価なし';
+  const fmtDate = (s) => s ? s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${y}/${+m}/${+d}`) : '';
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ---------- 保存 ----------
+  function loadRecords() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(data) ? data : [];
+    } catch { return []; }
+  }
+  function saveRecords() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+  let records = loadRecords();
+
+  // ---------- タブ ----------
+  const TITLES = { start: '☕ 初期設定', fix: '🔧 直し方', log: '📒 豆の記録' };
+  function showTab(name) {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + name));
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    $('#title').textContent = TITLES[name];
+    window.scrollTo(0, 0);
+    if (name === 'log') renderList();
+  }
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  // ---------- 画面1: 初期設定 ----------
+  let selectedRoast = null;
+  function renderRoastChoices() {
+    $('#roast-choices').innerHTML = ROASTS.map((r) =>
+      `<button class="choice ${r === selectedRoast ? 'selected' : ''}" data-roast="${r}">${r}</button>`).join('');
+  }
+  $('#roast-choices').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-roast]');
+    if (!b) return;
+    selectedRoast = b.dataset.roast;
+    renderRoastChoices();
+    renderStartResult();
+  });
+  function renderStartResult() {
+    const p = PRESETS[selectedRoast];
+    if (!p) { $('#start-result').innerHTML = ''; return; }
+    $('#start-result').innerHTML = `
+      <div class="card">
+        <div class="setting-row"><span class="label">挽き目</span><span class="value">${p.grindText}<small>初期値5・小さいほど細かい</small></span></div>
+        <div class="setting-row"><span class="label">抽出温度</span><span class="value">${p.tempText}<small>初期値レベル2</small></span></div>
+        <div class="setting-row"><span class="label">濃さ</span><span class="value">${p.strengthText}</span></div>
+        <div class="setting-row"><span class="label">抽出量</span><span class="value">${p.volumeText}</span></div>
+      </div>
+      ${p.extra ? `<p class="muted">${p.extra}</p>` : ''}
+      <div class="note">
+        ・一般的な目安です。ここから味を見て調整してください。<br>
+        ・深煎りで表面が油っぽい豆は、細かくしすぎるとグラインダーが詰まりやすいので注意。<br>
+        ・挽き目は豆を挽いている最中に1目盛ずつ回します。
+      </div>
+      <button class="btn" id="start-record-btn">この設定で記録を始める</button>`;
+    $('#start-record-btn').addEventListener('click', () => {
+      showTab('log');
+      openForm({
+        roast: selectedRoast, menu: MENUS[0],
+        grind: p.grind, temp: p.temp, strength: p.strength
+      });
+    });
+  }
+
+  // ---------- 画面2: 直し方 ----------
+  let selectedSymptom = null;
+  function renderSymptoms() {
+    $('#symptom-choices').innerHTML = SYMPTOMS.map((s) =>
+      `<button class="choice ${s.key === selectedSymptom ? 'selected' : ''}" data-sym="${s.key}">${s.label}</button>`).join('');
+  }
+  $('#symptom-choices').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sym]');
+    if (!b) return;
+    selectedSymptom = b.dataset.sym;
+    renderSymptoms();
+    const s = SYMPTOMS.find((x) => x.key === selectedSymptom);
+    $('#fix-result').innerHTML = `
+      <h2>この順番で試す</h2>
+      <p class="muted">原因: ${s.cause}</p>
+      <div class="card"><ol class="steps">
+        ${s.steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}
+      </ol></div>
+      <div class="note">1つ変えて味を見て、まだ気になるときだけ次へ進みます。<br>変えるのは1回に1か所だけ。</div>`;
+    $('#fix-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- 画面3: 一覧 ----------
+  const beanKey = (r) => `${(r.name || '').trim().toLowerCase()}|${(r.shop || '').trim().toLowerCase()}`;
+  const sortKey = (r) => `${r.date || ''}|${r.createdAt || ''}`;
+  const openBeans = new Set();
+
+  function settingChips(r, prev) {
+    const items = [
+      ['grind', `挽き目 ${r.grind ?? '-'}`],
+      ['temp', `温度 ${r.temp ?? '-'}`],
+      ['strength', `濃さ ${r.strength ? STRENGTH_LABELS[r.strength] : '-'}`],
+      ['volume', `${r.volume ? r.volume + 'mL' : '量 -'}`]
+    ];
+    return items.map(([k, t]) => {
+      const changed = prev && prev[k] !== r[k];
+      return `<span class="chip ${changed ? 'changed' : ''}">${esc(t)}${changed ? ' ←変更' : ''}</span>`;
+    }).join('');
+  }
+
+  function renderList() {
+    // datalist
+    const names = [...new Set(records.map((r) => r.name).filter(Boolean))];
+    const shops = [...new Set(records.map((r) => r.shop).filter(Boolean))];
+    $('#bean-names').innerHTML = names.map((n) => `<option value="${esc(n)}">`).join('');
+    $('#shop-names').innerHTML = shops.map((n) => `<option value="${esc(n)}">`).join('');
+
+    if (!records.length) {
+      $('#record-list').innerHTML = `<div class="empty">まだ記録がありません。<br>「初期設定」タブで焙煎度を選んで始めるか、<br>上のボタンから記録してください。</div>`;
+      return;
+    }
+    // 豆ごとにまとめる(新しい順)
+    const groups = new Map();
+    [...records].sort((a, b) => sortKey(b).localeCompare(sortKey(a))).forEach((r) => {
+      const k = beanKey(r);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    });
+
+    $('#record-list').innerHTML = [...groups.entries()].map(([k, list]) => {
+      const latest = list[0];
+      const isOpen = openBeans.has(k);
+      const sub = [latest.shop, latest.roast, latest.origin].filter(Boolean).map(esc).join('・');
+      const history = isOpen ? `
+        <div class="history">
+          ${list.map((r, i) => `
+            <div class="entry">
+              <div class="entry-top">
+                <span>${esc(fmtDate(r.date))}　<span class="muted">${esc(r.menu || '')}</span></span>
+                <span class="stars">${starsText(r.rating)}</span>
+              </div>
+              <div class="chips">${settingChips(r, list[i + 1])}</div>
+              ${r.memo ? `<div class="entry-memo">${esc(r.memo)}</div>` : ''}
+              <div class="row-btns">
+                <button class="small-btn" data-edit="${esc(r.id)}">編集</button>
+                <button class="small-btn del" data-del="${esc(r.id)}">削除</button>
+              </div>
+            </div>`).join('')}
+          <button class="btn secondary" data-next="${esc(latest.id)}">この豆で次の1杯を記録</button>
+        </div>` : '';
+      return `
+        <div class="card">
+          <div class="bean-head" data-toggle="${esc(k)}">
+            <div>
+              <div class="bean-name">${esc(latest.name || '(名前なし)')}</div>
+              <div class="bean-sub">${sub}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="stars">${starsText(latest.rating)}</div>
+              <div class="bean-sub">${list.length}回 ${isOpen ? '▲' : '▼'}</div>
+            </div>
+          </div>
+          <div class="chips">${settingChips(latest)}</div>
+          ${!isOpen && latest.memo ? `<div class="entry-memo muted">${esc(latest.memo)}</div>` : ''}
+          ${history}
+        </div>`;
+    }).join('');
+  }
+
+  $('#record-list').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle],[data-edit],[data-del],[data-next]');
+    if (!t) return;
+    if (t.dataset.toggle !== undefined) {
+      const k = t.dataset.toggle;
+      openBeans.has(k) ? openBeans.delete(k) : openBeans.add(k);
+      renderList();
+    } else if (t.dataset.edit) {
+      const r = records.find((x) => x.id === t.dataset.edit);
+      if (r) openForm(r, true);
+    } else if (t.dataset.del) {
+      deleteRecord(t.dataset.del);
+    } else if (t.dataset.next) {
+      const r = records.find((x) => x.id === t.dataset.next);
+      if (r) {
+        const { id, date, rating, memo, createdAt, ...rest } = r;
+        openForm(rest);
+      }
+    }
+  });
+
+  function deleteRecord(id) {
+    const r = records.find((x) => x.id === id);
+    if (!r) return false;
+    if (!confirm(`「${r.name}」(${fmtDate(r.date)})の記録を削除しますか？\n元に戻せません。`)) return false;
+    records = records.filter((x) => x.id !== id);
+    saveRecords();
+    renderList();
+    toast('削除しました');
+    return true;
+  }
+
+  // ---------- フォーム ----------
+  const form = { data: {}, editingId: null };
+
+  function seg(el, options, key) {
+    el.innerHTML = options.map((o) =>
+      `<button type="button" class="${form.data[key] === o ? 'selected' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('');
+  }
+  function stepperView(el, key, display) {
+    el.innerHTML = `<button type="button" data-d="-1" aria-label="減らす">−</button>
+      <div class="sv">${display}</div>
+      <button type="button" data-d="1" aria-label="増やす">＋</button>`;
+  }
+  function renderFormControls() {
+    const d = form.data;
+    seg($('#f-roast'), ROASTS, 'roast');
+    seg($('#f-menu'), MENUS, 'menu');
+    stepperView($('#f-grind'), 'grind', `${d.grind}<small>${d.grind === 5 ? '初期値' : d.grind < 5 ? '細かめ' : '粗め'}</small>`);
+    stepperView($('#f-temp'), 'temp', `レベル${d.temp}<small>${TEMP_LABELS[d.temp]}</small>`);
+    stepperView($('#f-strength'), 'strength', `${d.strength}<small>${STRENGTH_LABELS[d.strength]}</small>`);
+    $('#f-volume').innerHTML = `<button type="button" data-d="-1" aria-label="減らす">−</button>
+      <input type="number" inputmode="numeric" min="${VOL_MIN}" max="${VOL_MAX}" placeholder="未入力" value="${d.volume ?? ''}" id="f-volume-input">
+      <button type="button" data-d="1" aria-label="増やす">＋</button>`;
+    $('#f-rating').innerHTML = [1, 2, 3, 4, 5].map((n) =>
+      `<button type="button" class="${n <= (d.rating || 0) ? 'on' : ''}" data-n="${n}" aria-label="${n}つ星">★</button>`).join('');
+  }
+
+  $('#f-roast').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { form.data.roast = b.dataset.v; renderFormControls(); } });
+  $('#f-menu').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { form.data.menu = b.dataset.v; renderFormControls(); } });
+  const bindStepper = (id, key, lo, hi) => $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b) return;
+    form.data[key] = clamp(form.data[key] + Number(b.dataset.d), lo, hi);
+    renderFormControls();
+  });
+  bindStepper('#f-grind', 'grind', GRIND_MIN, GRIND_MAX);
+  bindStepper('#f-temp', 'temp', TEMP_MIN, TEMP_MAX);
+  bindStepper('#f-strength', 'strength', 1, 5);
+  $('#f-volume').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b) return;
+    const cur = form.data.volume;
+    // 未入力のときは100mLから始める
+    form.data.volume = cur == null ? 100 : clamp(cur + Number(b.dataset.d) * VOL_STEP, VOL_MIN, VOL_MAX);
+    renderFormControls();
+  });
+  $('#f-volume').addEventListener('change', (e) => {
+    if (e.target.id !== 'f-volume-input') return;
+    const v = parseInt(e.target.value, 10);
+    form.data.volume = Number.isFinite(v) ? clamp(v, VOL_MIN, VOL_MAX) : null;
+    renderFormControls();
+  });
+  $('#f-rating').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-n]');
+    if (!b) return;
+    const n = Number(b.dataset.n);
+    form.data.rating = form.data.rating === n ? 0 : n; // 同じ星をもう一度押すと取り消し
+    renderFormControls();
+  });
+
+  function openForm(values = {}, isEdit = false) {
+    form.editingId = isEdit ? values.id : null;
+    form.data = {
+      roast: '中煎り', menu: MENUS[0], grind: 5, temp: 2, strength: 3, volume: null, rating: 0,
+      ...values
+    };
+    $('#form-title').textContent = isEdit ? '記録を編集' : '新しい記録';
+    $('#f-date').value = isEdit ? (values.date || today()) : today();
+    $('#f-name').value = form.data.name || '';
+    $('#f-shop').value = form.data.shop || '';
+    $('#f-origin').value = form.data.origin || '';
+    $('#f-memo').value = isEdit ? (values.memo || '') : '';
+    $('#form-delete').hidden = !isEdit;
+    renderFormControls();
+    $('#form-sheet').classList.add('open');
+    $('#form-sheet').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    history.pushState({ sheet: true }, '');
+  }
+  function closeForm(fromPopstate = false) {
+    if (!$('#form-sheet').classList.contains('open')) return;
+    $('#form-sheet').classList.remove('open');
+    document.body.style.overflow = '';
+    if (!fromPopstate && history.state && history.state.sheet) history.back();
+  }
+  // Androidの「戻る」でフォームを閉じる
+  window.addEventListener('popstate', () => closeForm(true));
+  $('#form-close').addEventListener('click', () => closeForm());
+  $('#new-record-btn').addEventListener('click', () => openForm());
+  $('#form-delete').addEventListener('click', () => {
+    if (deleteRecord(form.editingId)) closeForm();
+  });
+
+  $('#record-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const volInput = $('#f-volume-input');
+    if (volInput && volInput.value !== '') {
+      const v = parseInt(volInput.value, 10);
+      form.data.volume = Number.isFinite(v) ? clamp(v, VOL_MIN, VOL_MAX) : null;
+    }
+    const rec = {
+      id: form.editingId || newId(),
+      date: $('#f-date').value || today(),
+      name: $('#f-name').value.trim(),
+      shop: $('#f-shop').value.trim(),
+      roast: form.data.roast,
+      origin: $('#f-origin').value.trim(),
+      menu: form.data.menu,
+      grind: form.data.grind,
+      temp: form.data.temp,
+      strength: form.data.strength,
+      volume: form.data.volume ?? null,
+      rating: form.data.rating || 0,
+      memo: $('#f-memo').value.trim(),
+      createdAt: form.data.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    if (!rec.name) { toast('豆の名前を入れてください'); return; }
+    const idx = records.findIndex((x) => x.id === rec.id);
+    if (idx >= 0) records[idx] = rec; else records.push(rec);
+    saveRecords();
+    openBeans.add(beanKey(rec));
+    closeForm();
+    renderList();
+    toast('保存しました');
+  });
+
+  // ---------- バックアップ ----------
+  $('#export-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'coffee-note', version: 1, exportedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `coffee-note-${today()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`${records.length}件を書き出しました`);
+  });
+  $('#import-btn').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const list = Array.isArray(data) ? data : data.records;
+      if (!Array.isArray(list)) throw new Error('format');
+      const valid = list.filter((r) => r && typeof r === 'object' && r.id && r.name);
+      if (!valid.length) throw new Error('empty');
+      if (!confirm(`${valid.length}件の記録を読み込みます。\n同じ記録がすでにある場合は、ファイルの内容で上書きします。`)) return;
+      const map = new Map(records.map((r) => [r.id, r]));
+      valid.forEach((r) => map.set(r.id, r));
+      records = [...map.values()];
+      saveRecords();
+      renderList();
+      toast(`${valid.length}件を読み込みました`);
+    } catch {
+      alert('読み込めませんでした。このアプリで書き出したJSONファイルを選んでください。');
+    }
+  });
+
+  // ---------- 開始 ----------
+  renderRoastChoices();
+  renderSymptoms();
+  renderList();
+})();
+</script>
+</body>
+</html>
