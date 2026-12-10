@@ -158,31 +158,51 @@
   /* tabs */
   nav.tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     background: var(--card);
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
   }
   nav.tabs button {
-    min-height: 66px; border: none; background: none;
-    font-size: 13px; color: var(--muted); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 66px; min-width: 0; border: none; background: none; padding: 4px 0;
+    font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   }
-  nav.tabs button .ico { font-size: 22px; line-height: 1; }
+  nav.tabs button .ico { font-size: 24px; line-height: 1; }
   nav.tabs button.active { color: var(--accent); font-weight: 700; }
 
-  /* おすすめの豆 */
+  /* 豆の図鑑 */
   .rec-list { display: grid; gap: 10px; }
-  .rec-card {
-    text-align: left; width: 100%;
-    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-    padding: 12px 14px; cursor: pointer; box-shadow: var(--shadow);
-  }
-  .rec-card.selected { border-color: var(--accent); background: var(--soft); }
-  .rec-card .bean-name { font-size: 17px; }
   .rec-meta { font-size: 14px; color: var(--muted); }
-  .rec-set { font-size: 14px; margin-top: 4px; }
   .fine { font-size: 13px; color: var(--muted); margin: 8px 2px; }
+  .shop-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin-bottom: 4px; }
+  .shop-chips button {
+    flex: none; min-height: 44px; padding: 4px 18px; border-radius: 999px;
+    border: 2px solid var(--line); background: var(--card); cursor: pointer; font-size: 15px;
+  }
+  .shop-chips button.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); font-weight: 700; }
+  .cat-card .bean-name { font-size: 18px; }
+  .cat-howto { font-size: 15px; margin-top: 6px; }
+  .cat-howto b { color: var(--accent); }
+  .set-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+  .set-boxes.four { grid-template-columns: repeat(4, 1fr); }
+  .set-box {
+    background: var(--soft); border-radius: 12px; padding: 6px 4px 8px; text-align: center; min-width: 0;
+  }
+  .set-box .bl { display: block; font-size: 12px; color: var(--muted); }
+  .set-box .bv { display: block; font-size: 22px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+  .set-box .bs { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-note { font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
+  .cat-guides { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cat-foot { display: flex; justify-content: flex-end; gap: 14px; }
+  .fixed-vol { font-size: 13px; color: var(--muted); margin: -8px 0 0; }
+  /* 図鑑の編集フォームの欄 */
+  .edit-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .edit-box { background: var(--soft); border-radius: 12px; padding: 8px; min-width: 0; }
+  .edit-box .bl { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .edit-box .rng { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: center; }
+  .edit-box select, .edit-box input { min-height: 44px; padding: 6px; font-size: 16px; }
+  .edit-box .def { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--muted); }
 
   /* 豆の一覧・詳細 */
   .bean-card { cursor: pointer; }
@@ -348,14 +368,27 @@
 
   <!-- 画面1: 初期設定 -->
   <section class="screen active" id="screen-start">
-    <h2 style="margin-top:4px">おすすめの豆</h2>
-    <div class="rec-list" id="rec-list"></div>
-    <p class="fine">人気順はコーヒー情報サイトのランキングによる。設定は一般的な目安で、メーカーやスタバの推奨値ではない。</p>
-    <button class="link-btn" id="rec-edit-btn">おすすめの豆を追加・編集する</button>
+    <button class="btn secondary" id="to-catalog-btn">🫘 市販の豆から選ぶ → 豆の図鑑へ</button>
 
+    <h2>メニュー</h2>
+    <div class="choices" style="grid-template-columns:1fr 1fr" id="start-menu-choices"></div>
     <h2>焙煎度から選ぶ</h2>
     <div class="choices three" id="roast-choices"></div>
     <div id="start-result"></div>
+  </section>
+
+  <!-- 画面: 豆の図鑑 -->
+  <section class="screen" id="screen-catalog">
+    <div class="shop-chips" id="shop-chips" role="tablist" aria-label="お店で絞り込む"></div>
+    <div class="rec-list" id="rec-list"></div>
+    <div class="note">
+      ・一般的な目安です。ここから味を見て調整してください。<br>
+      ・深煎りで表面が油っぽい豆は、細かくしすぎるとグラインダーが詰まりやすいので注意。<br>
+      ・挽き目は豆を挽いている最中に1目盛ずつ回します。
+    </div>
+    <p class="fine">人気順はコーヒー情報サイトのランキングによる。設定は一般的な目安で、メーカーやスタバの推奨値ではない。「4〜5」のように幅がある設定は、記録を始めるときに初期値(なければ小さいほう)を入れます。</p>
+    <button class="btn" id="cat-add-btn">＋ 豆を追加する</button>
+    <button class="link-btn" id="cat-reset-btn">お店の豆を最初の内容に戻す</button>
   </section>
 
   <!-- 画面2: 直し方 -->
@@ -401,10 +434,11 @@
 </main>
 
 <nav class="tabs">
-  <button data-tab="start" class="active"><span class="ico">🫘</span>初期設定</button>
+  <button data-tab="start" class="active"><span class="ico">☕</span>初期設定</button>
+  <button data-tab="catalog"><span class="ico">🫘</span>豆の図鑑</button>
   <button data-tab="fix"><span class="ico">🔧</span>直し方</button>
   <button data-tab="log"><span class="ico">📒</span>豆の記録</button>
-  <button data-tab="pref"><span class="ico">💛</span>わたしの好み</button>
+  <button data-tab="pref"><span class="ico">💛</span>好み</button>
 </nav>
 
 <!-- 豆の詳細 -->
@@ -431,7 +465,8 @@
       <div class="form-field"><span class="flabel">挽き目 <span class="opt">小さいほど細かい</span></span><div class="stepper" id="f-grind"></div></div>
       <div class="form-field"><span class="flabel">抽出温度</span><div class="stepper" id="f-temp"></div></div>
       <div class="form-field"><span class="flabel">濃さ(豆の量)</span><div class="stepper" id="f-strength"></div></div>
-      <div class="form-field"><span class="flabel">抽出量(mL)</span><div class="stepper" id="f-volume"></div></div>
+      <div class="form-field" id="f-volume-field"><span class="flabel">抽出量(mL)</span><div class="stepper" id="f-volume"></div></div>
+      <p class="fixed-vol" id="f-volume-fixed" hidden>量は約120mLで固定(カフェ・ジャポーネは量を設定できません)</p>
 
       <hr class="section-sep">
       <h3>味 <span class="opt muted small">どれも未入力でOK。もう一度押すと取り消し</span></h3>
@@ -463,10 +498,10 @@
   </div>
 </div>
 
-<!-- おすすめの豆の編集 -->
+<!-- 豆の図鑑の追加・編集 -->
 <div class="sheet" id="rec-sheet" role="dialog" aria-modal="true">
   <div class="sheet-head">
-    <h2 id="rec-sheet-title">おすすめの豆</h2>
+    <h2 id="rec-sheet-title">豆の図鑑</h2>
     <button class="close-btn" data-close>閉じる</button>
   </div>
   <div class="sheet-body" id="rec-sheet-body"></div>
@@ -503,13 +538,14 @@
   const ROASTS = ['浅煎り', '中煎り', '深煎り'];
   const MENUS = ['カフェ・ジャポーネ', 'エスプレッソ', 'ラテ'];
   const JAPONE = MENUS[0];
-  // メニューごとの抽出量。エスプレッソ(ラテのエスプレッソ部分)は1杯ボタンに20〜180mLで記憶できる(説明書14ページ)。
-  // カフェ・ジャポーネは約120mLで記憶できない(説明書15ページ)。範囲は途中で止める/足すときのアプリ上の目安。
+  // 抽出量を扱えるのはエスプレッソ(ラテのエスプレッソ部分)だけ。1杯ボタンに約20〜180mL、初期値約30mL(説明書14ページ)。
+  // カフェ・ジャポーネは1杯約120mLで固定で、量を設定できない(説明書15・33ページ)。抽出量は入力・表示・提案のどれにも使わない。
   const VOLS = {
-    'カフェ・ジャポーネ': { min: 60, max: 240, def: 120 },
     'エスプレッソ': { min: 20, max: 180, def: 30 },
     'ラテ': { min: 20, max: 180, def: 30 }
   };
+  const JAPONE_ML = 120;
+  const hasVolume = (menu) => !!VOLS[menu];
   const AROMAS = ['フルーツ・花', 'ナッツ・チョコ', 'キャラメル・甘い', 'スモーキー・土っぽい', 'ハーブ・スパイス', 'その他'];
   const ISSUES = [
     { key: 'none', label: 'なし' },
@@ -548,31 +584,44 @@
     }
   };
 
-  const DEFAULT_RECS = [
+  // =====================================================================
+  // 豆の図鑑のデータ(豆やお店を足すときは、ここに1件足すだけ)
+  //   shop: お店 / name: 豆の名前 / roast: 焙煎度(浅煎り・中煎り・深煎り) / roastLabel: お店の表記
+  //   origin: 産地 / acidity, body: 酸味・コク(1〜5、任意) / flavor: 味の特徴
+  //   menu: おすすめの飲み方のメニュー(カフェ・ジャポーネ/エスプレッソ/ラテ) / howto: 飲み方の説明
+  //   grind, temp, strength: { min, max, def } 幅がなければ min = max。def は記録を始めるときの値(null なら min)
+  //   volume: 抽出量(mL)。エスプレッソ/ラテのときだけ { min, max, def }、ジャポーネは null
+  //   note: 補足
+  // 並び順 = 一覧の並び順(人気順)。お店の絞り込みチップは shop から自動で作られる
+  // =====================================================================
+  const BEAN_CATALOG = [
     {
-      id: 'rec-pike', name: 'パイクプレイス ロースト', shop: 'スターバックス',
+      id: 'rec-pike', shop: 'スターバックス', name: 'パイクプレイス ロースト',
       roast: '中煎り', roastLabel: 'ミディアムロースト', origin: 'ラテンアメリカ',
       acidity: 3, body: 3, flavor: 'ココアやナッツのような風味',
-      howto: 'カフェ・ジャポーネでブラック', menu: 'カフェ・ジャポーネ',
-      grind: 5, temp: 3, tempText: '', strength: 3, strengthText: '中', note: ''
+      menu: 'カフェ・ジャポーネ', howto: 'カフェ・ジャポーネでブラック',
+      grind: { min: 5, max: 5, def: null }, temp: { min: 3, max: 3, def: null }, strength: { min: 3, max: 3, def: null },
+      volume: null, note: ''
     },
     {
-      id: 'rec-verona', name: 'カフェ ベロナ', shop: 'スターバックス',
+      id: 'rec-verona', shop: 'スターバックス', name: 'カフェ ベロナ',
       roast: '深煎り', roastLabel: 'ダークロースト', origin: '複数産地のブレンド',
       acidity: 1, body: 5, flavor: 'ダークココアやカラメルのような風味',
-      howto: 'エスプレッソに泡立てたミルクを合わせてラテ', menu: 'ラテ',
-      grind: 5, temp: 2, tempText: '2〜3', strength: 4, strengthText: '強め',
-      note: 'ブラックならカフェ・ジャポーネで挽き目6、温度2'
+      menu: 'ラテ', howto: 'エスプレッソに泡立てたミルクを合わせてラテ',
+      grind: { min: 5, max: 5, def: null }, temp: { min: 2, max: 3, def: null }, strength: { min: 4, max: 4, def: null },
+      volume: { min: 30, max: 30, def: null }, note: 'ブラックならカフェ・ジャポーネで挽き目6、温度2'
     },
     {
-      id: 'rec-komodo', name: 'コモド ドラゴン ブレンド', shop: 'スターバックス',
+      id: 'rec-komodo', shop: 'スターバックス', name: 'コモド ドラゴン ブレンド',
       roast: '深煎り', roastLabel: 'ダークロースト', origin: 'アジア・太平洋',
       acidity: 1, body: 5, flavor: 'ハーブやスパイスのような風味',
-      howto: 'カフェ・ジャポーネでブラック', menu: 'カフェ・ジャポーネ',
-      grind: 6, temp: 2, tempText: '', strength: 3, strengthText: '中',
-      note: '油分の多い豆なので、挽き目を細かくしすぎない'
+      menu: 'カフェ・ジャポーネ', howto: 'カフェ・ジャポーネでブラック',
+      grind: { min: 6, max: 6, def: null }, temp: { min: 2, max: 2, def: null }, strength: { min: 3, max: 3, def: null },
+      volume: null, note: '油分の多い豆なので、挽き目を細かくしすぎない'
     }
   ];
+  // 絞り込みチップに出す短い名前(ないお店はそのままの名前で出る)
+  const SHOP_SHORT = { 'スターバックス': 'スタバ' };
 
   // =====================================================================
   // 便利関数
@@ -614,7 +663,64 @@
   // 保存・v1からの変換
   // =====================================================================
   function emptyState() {
-    return { version: 2, settings: { grindMin: 1, grindMax: 7 }, beans: [], brews: [], recs: clone(DEFAULT_RECS), migratedAt: null };
+    return { version: 2, settings: { grindMin: 1, grindMax: 7 }, beans: [], brews: [], catalog: { items: [], hidden: [] }, migratedAt: null };
+  }
+
+  // ---- 豆の図鑑: 1件の形をそろえる ----
+  const str = (v) => (v == null ? '' : String(v)).trim();
+  function normRange(r, lo, hi) {
+    if (!r || typeof r !== 'object') return null;
+    let mn = numOrNull(r.min), mx = numOrNull(r.max);
+    if (mn == null && mx == null) return null;
+    if (mn == null) mn = mx;
+    if (mx == null) mx = mn;
+    if (mn > mx) [mn, mx] = [mx, mn];
+    mn = clamp(mn, lo, hi); mx = clamp(mx, lo, hi);
+    let def = numOrNull(r.def);
+    if (def != null && (def < mn || def > mx)) def = null;
+    return { min: mn, max: mx, def };
+  }
+  function normCat(c) {
+    const menu = MENUS.includes(c.menu) ? c.menu : JAPONE;
+    return {
+      id: str(c.id) || 'cat-' + newId(), shop: str(c.shop), name: str(c.name),
+      roast: ROASTS.includes(c.roast) ? c.roast : '', roastLabel: str(c.roastLabel), origin: str(c.origin),
+      acidity: numOrNull(c.acidity), body: numOrNull(c.body), flavor: str(c.flavor),
+      menu, howto: str(c.howto),
+      grind: normRange(c.grind, 0, 99) || { min: 5, max: 5, def: null },
+      temp: normRange(c.temp, TEMP_MIN, TEMP_MAX) || { min: 2, max: 2, def: null },
+      strength: normRange(c.strength, STR_MIN, STR_MAX) || { min: 3, max: 3, def: null },
+      volume: hasVolume(menu) ? (normRange(c.volume, VOLS[menu].min, VOLS[menu].max) || { min: VOLS[menu].def, max: VOLS[menu].def, def: null }) : null,
+      note: str(c.note)
+    };
+  }
+  // v2までの「おすすめの豆」(値が1つ+「2〜3」のような表記)を図鑑の形に変える
+  function recToCat(r) {
+    const m = /(\d+)\s*[〜~～\-]\s*(\d+)/.exec(r.tempText || '');
+    const temp = m ? { min: +m[1], max: +m[2], def: (numOrNull(r.temp) != null && +r.temp !== +m[1]) ? r.temp : null } : { min: r.temp, max: r.temp, def: null };
+    return normCat({ ...r, grind: { min: r.grind, max: r.grind }, temp, strength: { min: r.strength, max: r.strength }, volume: null });
+  }
+  const BUILTIN_IDS = new Set(BEAN_CATALOG.map((b) => b.id));
+  // 保存していた recs を、組み込みとの差分(追加・編集した豆 / 消した組み込みの豆)に分ける
+  function migrateRecs(recs) {
+    const cat = { items: [], hidden: [] };
+    if (!Array.isArray(recs)) return cat;
+    const ids = new Set(recs.map((r) => r && r.id));
+    BEAN_CATALOG.forEach((b) => { if (!ids.has(b.id)) cat.hidden.push(b.id); });
+    recs.forEach((r) => {
+      if (!r || typeof r !== 'object' || !r.name) return;
+      const c = recToCat(r);
+      const b = BEAN_CATALOG.find((x) => x.id === c.id);
+      if (b && JSON.stringify(c) === JSON.stringify(normCat(b))) return; // 組み込みのまま
+      cat.items.push(c);
+    });
+    return cat;
+  }
+  function normCatalogState(c) {
+    return {
+      items: Array.isArray(c && c.items) ? c.items.filter((i) => i && i.name).map(normCat) : [],
+      hidden: Array.isArray(c && c.hidden) ? c.hidden.filter((x) => typeof x === 'string') : []
+    };
   }
   const beanKeyOf = (name, shop) => `${(name || '').trim().toLowerCase()}|${(shop || '').trim().toLowerCase()}`;
 
@@ -657,21 +763,40 @@
   }
 
   let migrationInfo = null;
+  let preV3Backup = null; // 図鑑への切り替え前のデータ(バナーから書き出し直せるように)
+  const BACKUP_KEY = 'coffeeNote.v2.beforeCatalog';
+  const backupFileOf = (s) => ({ app: 'coffee-note', version: 2, exportedAt: new Date().toISOString(), ...s });
   function loadState() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const s = JSON.parse(raw);
         const base = emptyState();
-        return {
+        let catalog;
+        if (s.catalog) {
+          catalog = normCatalogState(s.catalog);
+        } else {
+          // 図鑑の形に変える前に、今のデータをそのまま残す(別のキーに保存+JSONに書き出す)。記録には手を付けない
+          preV3Backup = s;
+          try { if (!localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, raw); } catch (e) { console.warn(e); }
+          try { downloadJSON(backupFileOf(s), `coffee-note-backup-${today()}.json`); } catch (e) { console.warn(e); }
+          catalog = migrateRecs(s.recs);
+        }
+        const next = {
           ...base, ...s,
           settings: { ...base.settings, ...(s.settings || {}) },
           beans: Array.isArray(s.beans) ? s.beans : [],
           brews: Array.isArray(s.brews) ? s.brews.map(normBrew) : [],
-          recs: Array.isArray(s.recs) ? s.recs : base.recs
+          catalog
         };
+        delete next.recs;
+        return next;
       }
-    } catch (e) { console.warn('v2 load failed', e); }
+    } catch (e) {
+      // 読めなかったときも元のデータは消さずに別のキーへ退避しておく
+      console.warn('v2 load failed', e);
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) localStorage.setItem(STORE_KEY + '.unreadable-' + Date.now(), raw); } catch { /* 容量不足など */ }
+    }
 
     const s = emptyState();
     let v1 = [];
@@ -700,7 +825,9 @@
   const brewSortKey = (r) => `${r.date || ''}|${r.createdAt || ''}`;
   const brewsOf = (beanId) => state.brews.filter((r) => r.beanId === beanId).sort((a, b) => brewSortKey(b).localeCompare(brewSortKey(a)));
   const grindRange = () => [state.settings.grindMin, state.settings.grindMax];
-  const volRange = (menu) => VOLS[menu] || VOLS[JAPONE];
+  const volRange = (menu) => VOLS[menu] || VOLS['エスプレッソ'];
+  // ジャポーネの記録の抽出量は(過去に入っていても)ないものとして扱う。データ自体は消さない
+  const volOf = (brew) => (brew && hasVolume(brew.menu) ? brew.volume ?? null : null);
   function rangeOf(f, menu) {
     if (f === 'grind') return grindRange();
     if (f === 'temp') return [TEMP_MIN, TEMP_MAX];
@@ -709,7 +836,7 @@
     return [v.min, v.max];
   }
   function valueOf(brew, f) {
-    if (f === 'volume') return brew.volume ?? volRange(brew.menu).def;
+    if (f === 'volume') return hasVolume(brew.menu) ? (brew.volume ?? volRange(brew.menu).def) : null;
     return brew[f];
   }
   const isFinal = (brew) => brew && brew.rating >= 4 && (brew.issue === 'none' || brew.issue == null);
@@ -763,8 +890,9 @@
   function changedDir(newer, older, f) {
     if (!newer || !older) return 0;
     if (f === 'volume') {
-      if (newer.volume == null || older.volume == null) return 0;
-      return sign(newer.volume - older.volume);
+      const a = volOf(newer), b = volOf(older);
+      if (a == null || b == null) return 0;
+      return sign(a - b);
     }
     if (newer[f] == null || older[f] == null) return 0;
     return sign(newer[f] - older[f]);
@@ -799,6 +927,8 @@
     let chosen = null;
     for (const step of PLANS[L.issue]) {
       if (step.f === 'warmcup') { chosen = { ...step }; break; }
+      // カフェ・ジャポーネは量を設定できないので、抽出量の手順は(理由にも出さずに)飛ばして次の項目へ
+      if (step.f === 'volume' && !hasVolume(L.menu)) continue;
       const nv = nextValue(L, step.f, step.d);
       if (nv == null) { skipped.push({ ...step, why: 'edge', v: valueOf(L, step.f) }); continue; }
       if (step.f === 'grind') {
@@ -858,11 +988,7 @@
   }
   function suggestionNotes(s) {
     if (s.f === 'grind') return ['豆を挽いている最中に1目盛ずつ回す', '2杯以上いれてから判断する'];
-    if (s.f === 'volume' && s.brew.menu === JAPONE) {
-      return [s.d < 0
-        ? 'カフェ・ジャポーネは量を記憶できないので、ほしい量のところで同じボタンをもう一度押して止める'
-        : 'カフェ・ジャポーネは量を記憶できないので、抽出が終わって2秒以内に同じボタンを押し続けて足す'];
-    }
+    if (s.f === 'volume') return ['1杯ボタンに抽出量を記憶し直す'];
     return [];
   }
 
@@ -871,7 +997,7 @@
     const list = brewsOf(bean.id);
     if (!list.length) return { menu: JAPONE, grind: 5, temp: 2, strength: 3, volume: null };
     const L = list[0];
-    const v = { menu: L.menu, grind: L.grind, temp: L.temp, strength: L.strength, volume: L.volume };
+    const v = { menu: L.menu, grind: L.grind, temp: L.temp, strength: L.strength, volume: volOf(L) };
     const s = suggest(bean);
     if (s.kind === 'adjust') v[s.f] = s.nv;
     return { values: v, suggestion: s };
@@ -1091,7 +1217,7 @@
         '指を離すと抽出が始まる。',
         'ほしい量が出たところで、もう一度1杯ボタンを押すと止まり、その量を覚える(約20〜180mL)。'
       ],
-      note: 'カフェ・ジャポーネは量を記憶できません(1杯約120mL)。減らしたいときは抽出中に同じボタンを押して止め、増やしたいときは抽出が終わって2秒以内に同じボタンを押し続けます(15ページ)。',
+      note: '抽出量を設定できるのはエスプレッソ(1杯ボタン)だけ。初期値は約30mL。カフェ・ジャポーネは1杯約120mLで固定で、量は設定できません(15・33ページ)。',
       svg: () => svgWrap(`
         ${panel({ hl: ['c1'], lamp: true })}
         ${num(28, 120, 1)}
@@ -1252,138 +1378,206 @@
   // =====================================================================
   // タブ
   // =====================================================================
-  const TITLES = { start: '☕ 初期設定', fix: '🔧 直し方', log: '📒 豆の記録', pref: '💛 わたしの好み' };
+  const TITLES = { start: '☕ 初期設定', catalog: '🫘 豆の図鑑', fix: '🔧 直し方', log: '📒 豆の記録', pref: '💛 わたしの好み' };
   function showTab(name) {
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + name));
     $$('nav.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     $('#title').textContent = TITLES[name];
     window.scrollTo(0, 0);
+    if (name === 'catalog') renderCatalog();
     if (name === 'log') renderBeanList();
     if (name === 'pref') renderPref();
   }
   $$('nav.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
-  // =====================================================================
-  // 画面1: 初期設定(おすすめの豆+焙煎度)
-  // =====================================================================
-  let startSel = null; // {type:'roast', roast} | {type:'rec', id}
-  function renderRecs() {
-    $('#rec-list').innerHTML = state.recs.length ? state.recs.map((r) => `
-      <button class="rec-card ${startSel && startSel.type === 'rec' && startSel.id === r.id ? 'selected' : ''}" data-rec="${esc(r.id)}">
-        <div class="bean-name">${esc(r.name)}</div>
-        <div class="rec-meta">${esc([r.roastLabel || r.roast, r.origin].filter(Boolean).join('・'))}</div>
-        <div class="rec-meta">${r.acidity ? `酸味${r.acidity}・` : ''}${r.body ? `コク${r.body}` : ''}${r.flavor ? `　${esc(r.flavor)}` : ''}</div>
-        <div class="rec-set">${esc(r.howto || r.menu)} ／ 挽き目${r.grind}・温度${esc(r.tempText || r.temp)}・濃さ${esc(r.strengthText || STRENGTH_LABELS[r.strength])}</div>
-      </button>`).join('') : '<p class="muted">おすすめの豆はありません。下のボタンから追加できます。</p>';
+  // 「この設定で記録を始める」(初期設定・豆の図鑑の両方から使う)
+  function startRecording(fv) {
+    showTab('log');
+    // 同じ名前・お店の豆がすでにあれば、その豆に記録する
+    const existing = fv.bean.name && state.beans.find((b) => beanKeyOf(b.name, b.shop) === beanKeyOf(fv.bean.name, fv.bean.shop));
+    if (existing) openBrewForm({ beanId: existing.id, values: fv.values });
+    else openBrewForm({ newBean: fv.bean, values: fv.values });
   }
-  $('#rec-list').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-rec]');
+
+  // =====================================================================
+  // 画面1: 初期設定(メニュー+焙煎度)
+  // =====================================================================
+  const START_MENUS = [JAPONE, 'エスプレッソ'];
+  let startRoast = null;
+  let startMenu = JAPONE;
+  $('#to-catalog-btn').addEventListener('click', () => showTab('catalog'));
+  function renderStartMenu() {
+    $('#start-menu-choices').innerHTML = START_MENUS.map((m) =>
+      `<button class="choice ${startMenu === m ? 'selected' : ''}" data-menu="${esc(m)}">${esc(m)}</button>`).join('');
+  }
+  $('#start-menu-choices').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-menu]');
     if (!b) return;
-    startSel = { type: 'rec', id: b.dataset.rec };
-    renderRecs(); renderRoastChoices(); renderStartResult();
-    $('#start-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    startMenu = b.dataset.menu;
+    renderStartMenu(); renderStartResult();
   });
   function renderRoastChoices() {
     $('#roast-choices').innerHTML = ROASTS.map((r) =>
-      `<button class="choice ${startSel && startSel.type === 'roast' && startSel.roast === r ? 'selected' : ''}" data-roast="${r}">${r}</button>`).join('');
+      `<button class="choice ${startRoast === r ? 'selected' : ''}" data-roast="${r}">${r}</button>`).join('');
   }
   $('#roast-choices').addEventListener('click', (e) => {
     const b = e.target.closest('[data-roast]');
     if (!b) return;
-    startSel = { type: 'roast', roast: b.dataset.roast };
-    renderRecs(); renderRoastChoices(); renderStartResult();
+    startRoast = b.dataset.roast;
+    renderRoastChoices(); renderStartResult();
   });
   function settingRow(label, value, sub, guide) {
     return `<div class="setting-row"><span class="label">${label}</span><span class="value">${value}${sub ? `<small>${sub}</small>` : ''}</span>${guide ? guideBtn(guide, 'ガイド') : ''}</div>`;
   }
   function renderStartResult() {
-    if (!startSel) { $('#start-result').innerHTML = ''; return; }
-    let html = '';
-    let formValues;
-    if (startSel.type === 'roast') {
-      const p = ROAST_PRESETS[startSel.roast];
-      html = `<h2>${startSel.roast}の目安</h2><div class="card">
-          ${settingRow('挽き目', p.grindText, '初期値5・小さいほど細かい', 'grind')}
-          ${settingRow('抽出温度', p.tempText, '初期値レベル2', 'temp')}
-          ${settingRow('濃さ', p.strengthText, '', 'strength')}
-          ${settingRow('抽出量', p.volumeText, '', 'volume')}
-          ${settingRow('いれ方', JAPONE, '', 'japone')}
-        </div>
-        ${p.extra ? `<p class="muted">${p.extra}</p>` : ''}`;
-      formValues = { bean: { roast: startSel.roast }, values: { menu: JAPONE, grind: p.grind, temp: p.temp, strength: p.strength, volume: null } };
-    } else {
-      const r = state.recs.find((x) => x.id === startSel.id);
-      if (!r) { startSel = null; $('#start-result').innerHTML = ''; return; }
-      html = `<h2>${esc(r.name)}</h2><div class="card">
-          ${settingRow('メニュー', esc(r.menu), esc(r.howto), r.menu === 'ラテ' ? 'milk' : r.menu === JAPONE ? 'japone' : null)}
-          ${settingRow('挽き目', esc(r.grind), '初期値5・小さいほど細かい', 'grind')}
-          ${settingRow('抽出温度', 'レベル' + esc(r.tempText || r.temp), r.tempText ? `初期値は${r.temp}で記録` : '', 'temp')}
-          ${settingRow('濃さ', esc(r.strengthText || STRENGTH_LABELS[r.strength]), `${r.strength}/5`, 'strength')}
-        </div>
-        ${r.note ? `<p class="muted">補足: ${esc(r.note)}</p>` : ''}`;
-      formValues = {
-        bean: { name: r.name, shop: r.shop, roast: r.roast, origin: r.origin, memo: [r.flavor, r.note].filter(Boolean).join('。') },
-        values: { menu: r.menu, grind: r.grind, temp: r.temp, strength: r.strength, volume: null }
-      };
-    }
-    html += `<div class="note">
+    if (!startRoast) { $('#start-result').innerHTML = ''; return; }
+    const p = ROAST_PRESETS[startRoast];
+    const withVol = hasVolume(startMenu);
+    $('#start-result').innerHTML = `<h2>${startRoast}・${esc(startMenu)}の目安</h2><div class="card">
+        ${settingRow('いれ方', esc(startMenu), '', withVol ? null : 'japone')}
+        ${settingRow('挽き目', p.grindText, '初期値5・小さいほど細かい', 'grind')}
+        ${settingRow('抽出温度', p.tempText, '初期値レベル2', 'temp')}
+        ${settingRow('濃さ', p.strengthText, '', 'strength')}
+        ${withVol ? settingRow('抽出量', `約${VOLS[startMenu].def}mL`, `初期値・${p.volumeText}`, 'volume') : ''}
+      </div>
+      ${p.extra ? `<p class="muted">${p.extra}</p>` : ''}
+      <div class="note">
         ・一般的な目安です。ここから味を見て調整してください。<br>
         ・深煎りで表面が油っぽい豆は、細かくしすぎるとグラインダーが詰まりやすいので注意。<br>
         ・挽き目は豆を挽いている最中に1目盛ずつ回します。
       </div>
       <button class="btn" id="start-record-btn">この設定で記録を始める</button>`;
-    $('#start-result').innerHTML = html;
-    $('#start-record-btn').addEventListener('click', () => {
-      showTab('log');
-      // 同じ名前・お店の豆がすでにあれば、その豆に記録する
-      const existing = formValues.bean.name && state.beans.find((b) => beanKeyOf(b.name, b.shop) === beanKeyOf(formValues.bean.name, formValues.bean.shop));
-      if (existing) openBrewForm({ beanId: existing.id, values: formValues.values });
-      else openBrewForm({ newBean: formValues.bean, values: formValues.values });
-    });
+    $('#start-record-btn').addEventListener('click', () => startRecording({
+      bean: { roast: startRoast },
+      values: { menu: startMenu, grind: p.grind, temp: p.temp, strength: p.strength, volume: withVol ? VOLS[startMenu].def : null }
+    }));
   }
 
-  // おすすめの豆の追加・編集・削除
-  $('#rec-edit-btn').addEventListener('click', () => { renderRecSheetList(); openSheet('rec-sheet'); });
-  function renderRecSheetList() {
-    $('#rec-sheet-title').textContent = 'おすすめの豆';
-    $('#rec-sheet-body').innerHTML = `
-      ${state.recs.map((r) => `<div class="card">
-          <div class="bean-name">${esc(r.name)}</div>
-          <div class="rec-meta">${esc([r.roastLabel || r.roast, r.origin].filter(Boolean).join('・'))}</div>
-          <div class="row-btns">
-            <button class="small-btn" data-rec-edit="${esc(r.id)}">編集</button>
-            <button class="small-btn del" data-rec-del="${esc(r.id)}">削除</button>
-          </div></div>`).join('')}
-      <button class="btn" data-rec-edit="">＋ おすすめの豆を追加</button>
-      <button class="btn secondary" id="rec-reset">最初の3つに戻す</button>`;
+  // =====================================================================
+  // 画面: 豆の図鑑
+  // 組み込みの豆(BEAN_CATALOG)に、画面から追加・編集した豆(state.catalog.items)を重ねて見せる。
+  // 組み込みの豆を編集すると同じidで上書き、削除すると state.catalog.hidden に入る
+  // =====================================================================
+  let catShop = ''; // '' = すべて
+  function catalogList() {
+    const own = new Map(state.catalog.items.map((i) => [i.id, i]));
+    const hidden = new Set(state.catalog.hidden);
+    const out = [];
+    BEAN_CATALOG.forEach((b) => {
+      if (hidden.has(b.id)) return;
+      out.push({ ...(own.get(b.id) || normCat(b)), builtin: true });
+    });
+    state.catalog.items.forEach((i) => { if (!BUILTIN_IDS.has(i.id)) out.push({ ...i, builtin: false }); });
+    return out;
   }
-  $('#rec-sheet-body').addEventListener('click', (e) => {
-    const ed = e.target.closest('[data-rec-edit]');
-    const del = e.target.closest('[data-rec-del]');
-    if (ed) renderRecForm(state.recs.find((r) => r.id === ed.dataset.recEdit));
-    else if (del) {
-      const r = state.recs.find((x) => x.id === del.dataset.recDel);
-      if (r && confirm(`「${r.name}」をおすすめから削除しますか？`)) {
-        state.recs = state.recs.filter((x) => x !== r);
-        if (startSel && startSel.id === r.id) startSel = null;
-        save(); renderRecSheetList(); renderRecs(); renderStartResult();
-      }
-    } else if (e.target.id === 'rec-reset') {
-      if (confirm('おすすめの豆を最初の3つに戻しますか？(追加・編集した内容は消えます)')) {
-        state.recs = clone(DEFAULT_RECS);
-        startSel = null;
-        save(); renderRecSheetList(); renderRecs(); renderStartResult();
-      }
-    } else if (e.target.id === 'rec-cancel') renderRecSheetList();
+  const catById = (id) => catalogList().find((c) => c.id === id);
+  const shopLabel = (s) => SHOP_SHORT[s] || s || 'お店なし';
+  const rangeText = (r) => (r.min === r.max ? `${r.min}` : `${r.min}〜${r.max}`);
+  const startVal = (r) => (r ? (r.def ?? r.min) : null);
+  const strengthWord = (r) => (r.min === r.max ? STRENGTH_LABELS[r.min] : `${STRENGTH_LABELS[r.min]}〜${STRENGTH_LABELS[r.max]}`);
+
+  function setBoxesHTML(c) {
+    const box = (label, value, sub) => `<div class="set-box"><span class="bl">${label}</span><span class="bv">${esc(value)}</span><span class="bs">${esc(sub || ' ')}</span></div>`;
+    const boxes = [
+      box('挽き目', rangeText(c.grind), '目盛'),
+      box('温度', rangeText(c.temp), 'レベル'),
+      box('濃さ', rangeText(c.strength), strengthWord(c.strength))
+    ];
+    if (c.volume && hasVolume(c.menu)) boxes.push(box('抽出量(mL)', rangeText(c.volume), ''));
+    return `<div class="set-boxes ${boxes.length === 4 ? 'four' : ''}">${boxes.join('')}</div>`;
+  }
+  function catCardHTML(c) {
+    const meta = [c.shop, c.roastLabel || c.roast, c.origin].filter(Boolean).join('・');
+    const taste = [c.acidity ? `酸味${c.acidity}` : '', c.body ? `コク${c.body}` : ''].filter(Boolean).join('・');
+    const menuGuide = c.menu === 'ラテ' ? ['milk', 'ミルク'] : c.menu === JAPONE ? ['japone', 'いれ方'] : null;
+    return `<div class="card cat-card">
+      <div class="bean-name">${esc(c.name)}</div>
+      <div class="rec-meta">${esc(meta)}</div>
+      ${taste || c.flavor ? `<div class="rec-meta">${esc([taste, c.flavor].filter(Boolean).join('　'))}</div>` : ''}
+      <div class="cat-howto">おすすめ: <b>${esc(c.menu)}</b>${c.howto && c.howto !== c.menu ? `<span class="muted">(${esc(c.howto)})</span>` : ''}</div>
+      ${setBoxesHTML(c)}
+      ${c.note ? `<p class="cat-note">補足: ${esc(c.note)}</p>` : ''}
+      <div class="cat-guides">
+        ${menuGuide ? guideBtn(menuGuide[0], menuGuide[1]) : ''}${guideBtn('grind', '挽き目')}${guideBtn('temp', '温度')}${guideBtn('strength', '濃さ')}${c.volume ? guideBtn('volume', '抽出量') : ''}
+      </div>
+      <button class="btn small" data-cat-start="${esc(c.id)}">この設定で記録を始める</button>
+      <div class="cat-foot">
+        <button class="link-btn" data-cat-edit="${esc(c.id)}">編集</button>
+        <button class="link-btn" style="color:var(--danger)" data-cat-del="${esc(c.id)}">削除</button>
+      </div>
+    </div>`;
+  }
+  function renderCatalog() {
+    const all = catalogList();
+    const shops = [...new Set(all.map((c) => c.shop))];
+    if (catShop && !shops.includes(catShop)) catShop = '';
+    $('#shop-chips').innerHTML = [['', 'すべて'], ...shops.map((s) => [s, shopLabel(s)])].map(([v, l]) =>
+      `<button type="button" role="tab" aria-selected="${catShop === v}" class="${catShop === v ? 'selected' : ''}" data-shop="${esc(v)}">${esc(l)}</button>`).join('');
+    const list = catShop ? all.filter((c) => c.shop === catShop) : all;
+    $('#rec-list').innerHTML = list.length ? list.map(catCardHTML).join('') : '<p class="muted">豆がありません。下のボタンから追加できます。</p>';
+  }
+  $('#shop-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shop]');
+    if (!b) return;
+    catShop = b.dataset.shop;
+    renderCatalog();
   });
-  function renderRecForm(r) {
-    const d = r || { id: '', name: '', shop: '', roast: '中煎り', roastLabel: '', origin: '', acidity: null, body: null, flavor: '', howto: '', menu: JAPONE, grind: 5, temp: 2, tempText: '', strength: 3, strengthText: '', note: '' };
-    $('#rec-sheet-title').textContent = r ? 'おすすめの豆を編集' : 'おすすめの豆を追加';
-    const opt = (list, v) => list.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
-    const nopt = (lo, hi, v, blank) => (blank ? '<option value="">-</option>' : '') + Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
-    $('#rec-sheet-body').innerHTML = `<form id="rec-form">
-      <div class="form-field"><label>名前</label><input type="text" name="name" value="${esc(d.name)}" required></div>
-      <div class="form-field"><label>お店</label><input type="text" name="shop" value="${esc(d.shop)}"></div>
+  $('#rec-list').addEventListener('click', (e) => {
+    const st = e.target.closest('[data-cat-start]');
+    const ed = e.target.closest('[data-cat-edit]');
+    const del = e.target.closest('[data-cat-del]');
+    if (st) {
+      const c = catById(st.dataset.catStart);
+      if (!c) return;
+      startRecording({
+        bean: { name: c.name, shop: c.shop, roast: c.roast, origin: c.origin, memo: [c.flavor, c.note].filter(Boolean).join('。') },
+        values: {
+          menu: c.menu, grind: startVal(c.grind), temp: startVal(c.temp), strength: startVal(c.strength),
+          volume: c.volume && hasVolume(c.menu) ? startVal(c.volume) : null
+        }
+      });
+    } else if (ed) {
+      const c = catById(ed.dataset.catEdit);
+      if (c) { renderCatForm(c); openSheet('rec-sheet'); }
+    } else if (del) {
+      const c = catById(del.dataset.catDel);
+      if (!c || !confirm(`「${c.name}」を豆の図鑑から削除しますか？${c.builtin ? '\n(最初から入っている豆は「最初の内容に戻す」で戻せます)' : ''}`)) return;
+      state.catalog.items = state.catalog.items.filter((i) => i.id !== c.id);
+      if (c.builtin && !state.catalog.hidden.includes(c.id)) state.catalog.hidden.push(c.id);
+      save(); renderCatalog();
+      toast('削除しました');
+    }
+  });
+  $('#cat-add-btn').addEventListener('click', () => { renderCatForm(null); openSheet('rec-sheet'); });
+  $('#cat-reset-btn').addEventListener('click', () => {
+    if (!confirm('最初から入っているお店の豆を、最初の内容に戻しますか？\n(編集・削除した分が元に戻ります。自分で追加した豆はそのまま残ります)')) return;
+    state.catalog.items = state.catalog.items.filter((i) => !BUILTIN_IDS.has(i.id));
+    state.catalog.hidden = [];
+    save(); renderCatalog();
+    toast('最初の内容に戻しました');
+  });
+
+  // 豆の追加・編集(設定は 挽き目/温度/濃さ/抽出量 の欄ごとに 最小〜最大+初期値)
+  function renderCatForm(c) {
+    const isNew = !c;
+    const d = c ? clone(c) : normCat({ name: '', shop: catShop, roast: '中煎り', menu: JAPONE });
+    const vol0 = d.volume || { min: VOLS['エスプレッソ'].def, max: VOLS['エスプレッソ'].def, def: null };
+    $('#rec-sheet-title').textContent = isNew ? '豆を追加' : '豆を編集';
+    const opt = (list, v) => list.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    const nopt = (lo, hi, v, blank) => (blank ? `<option value="" ${v == null ? 'selected' : ''}>なし</option>` : '') + Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+    const [gmin, gmax] = grindRange();
+    const box = (key, label, lo, hi, r, isNum) => {
+      const ctl = (name, v, blank) => isNum
+        ? `<input type="number" inputmode="numeric" name="${name}" min="${lo}" max="${hi}" step="5" value="${v ?? ''}" placeholder="${blank ? 'なし' : ''}" aria-label="${label} ${name}">`
+        : `<select name="${name}" aria-label="${label} ${name}">${nopt(lo, hi, v, blank)}</select>`;
+      return `<div class="edit-box" data-box="${key}"><span class="bl">${label}</span>
+        <div class="rng">${ctl(key + 'Min', r.min)}<span>〜</span>${ctl(key + 'Max', r.max)}</div>
+        <label class="def">初期値${ctl(key + 'Def', r.def, true)}</label></div>`;
+    };
+    const shops = [...new Set([...catalogList().map((x) => x.shop), ...state.beans.map((b) => b.shop)].filter(Boolean))];
+    $('#rec-sheet-body').innerHTML = `<form id="rec-form" autocomplete="off">
+      <div class="form-field"><label>豆の名前</label><input type="text" name="name" value="${esc(d.name)}" required></div>
+      <div class="form-field"><label>お店 <span class="opt">同じ名前でまとめて絞り込めます</span></label><input type="text" name="shop" list="cat-shops" value="${esc(d.shop)}" placeholder="例: カルディ"><datalist id="cat-shops">${shops.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></div>
       <div class="two">
         <div class="form-field"><label>焙煎度</label><select name="roast">${opt(ROASTS, d.roast)}</select></div>
         <div class="form-field"><label>表記 <span class="opt">任意</span></label><input type="text" name="roastLabel" value="${esc(d.roastLabel)}" placeholder="例: ダークロースト"></div>
@@ -1393,41 +1587,61 @@
         <div class="form-field"><label>酸味(5段階)</label><select name="acidity">${nopt(1, 5, d.acidity, true)}</select></div>
         <div class="form-field"><label>コク(5段階)</label><select name="body">${nopt(1, 5, d.body, true)}</select></div>
       </div>
-      <div class="form-field"><label>風味</label><input type="text" name="flavor" value="${esc(d.flavor)}"></div>
-      <div class="form-field"><label>おすすめの飲み方</label><input type="text" name="howto" value="${esc(d.howto)}"></div>
-      <div class="form-field"><label>メニュー</label><select name="menu">${opt(MENUS, d.menu)}</select></div>
-      <div class="two">
-        <div class="form-field"><label>挽き目</label><select name="grind">${nopt(state.settings.grindMin, state.settings.grindMax, d.grind)}</select></div>
-        <div class="form-field"><label>温度</label><select name="temp">${nopt(TEMP_MIN, TEMP_MAX, d.temp)}</select></div>
+      <div class="form-field"><label>味の特徴</label><input type="text" name="flavor" value="${esc(d.flavor)}" placeholder="例: ココアやナッツのような風味"></div>
+      <div class="form-field"><label>おすすめの飲み方(メニュー)</label><select name="menu" id="cat-menu">${opt(MENUS, d.menu)}</select></div>
+      <div class="form-field"><label>飲み方の説明 <span class="opt">任意</span></label><input type="text" name="howto" value="${esc(d.howto)}" placeholder="例: カフェ・ジャポーネでブラック"></div>
+      <div class="form-field"><span class="flabel">設定 <span class="opt">幅がないときは左右を同じに</span></span>
+        <div class="edit-boxes">
+          ${box('grind', '挽き目', Math.min(gmin, d.grind.min), Math.max(gmax, d.grind.max), d.grind)}
+          ${box('temp', '温度', TEMP_MIN, TEMP_MAX, d.temp)}
+          ${box('strength', '濃さ', STR_MIN, STR_MAX, d.strength)}
+          ${box('volume', '抽出量(mL)', VOLS['エスプレッソ'].min, VOLS['エスプレッソ'].max, vol0, true)}
+        </div>
+        <p class="fine" id="cat-vol-note">抽出量はエスプレッソ/ラテのときだけ使います。初期値が「なし」なら、記録を始めるときは小さいほうの値を入れます。</p>
       </div>
-      <div class="form-field"><label>温度の表記 <span class="opt">任意・例: 2〜3</span></label><input type="text" name="tempText" value="${esc(d.tempText)}"></div>
-      <div class="two">
-        <div class="form-field"><label>濃さ(1〜5)</label><select name="strength">${nopt(STR_MIN, STR_MAX, d.strength)}</select></div>
-        <div class="form-field"><label>濃さの表記 <span class="opt">任意</span></label><input type="text" name="strengthText" value="${esc(d.strengthText)}" placeholder="例: 強め"></div>
-      </div>
-      <div class="form-field"><label>補足</label><textarea name="note">${esc(d.note)}</textarea></div>
+      <div class="form-field"><label>補足</label><textarea name="note" placeholder="例: ブラックならカフェ・ジャポーネで挽き目6、温度2">${esc(d.note)}</textarea></div>
       <button type="submit" class="btn">保存する</button>
-      <button type="button" class="btn secondary" id="rec-cancel">一覧に戻る</button>
+      <button type="button" class="btn secondary" data-close>やめる</button>
     </form>`;
+    const syncVol = () => { $('#rec-form [data-box="volume"]').hidden = !hasVolume($('#cat-menu').value); };
+    $('#cat-menu').addEventListener('change', syncVol);
+    syncVol();
     $('#rec-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
       const n = (k) => { const v = parseInt(f.get(k), 10); return Number.isFinite(v) ? v : null; };
-      const rec = {
-        id: d.id || 'rec-' + newId(),
-        name: String(f.get('name')).trim(), shop: String(f.get('shop')).trim(),
-        roast: f.get('roast'), roastLabel: String(f.get('roastLabel')).trim(), origin: String(f.get('origin')).trim(),
-        acidity: n('acidity'), body: n('body'), flavor: String(f.get('flavor')).trim(), howto: String(f.get('howto')).trim(),
-        menu: f.get('menu'), grind: n('grind'), temp: n('temp'), tempText: String(f.get('tempText')).trim(),
-        strength: n('strength'), strengthText: String(f.get('strengthText')).trim(), note: String(f.get('note')).trim()
+      const rng = (k) => {
+        let mn = n(k + 'Min'), mx = n(k + 'Max');
+        if (mn != null && mx != null && mn > mx) [mn, mx] = [mx, mn];
+        return { min: mn, max: mx, def: n(k + 'Def') };
       };
-      if (!rec.name) { toast('名前を入れてください'); return; }
-      const i = state.recs.findIndex((x) => x.id === rec.id);
-      if (i >= 0) state.recs[i] = rec; else state.recs.push(rec);
-      save(); renderRecs(); renderStartResult(); renderRecSheetList();
+      const menu = f.get('menu');
+      const ranges = { grind: rng('grind'), temp: rng('temp'), strength: rng('strength'), volume: hasVolume(menu) ? rng('volume') : null };
+      const labels = { grind: '挽き目', temp: '温度', strength: '濃さ', volume: '抽出量' };
+      for (const [k, r] of Object.entries(ranges)) {
+        if (!r) continue;
+        if (r.min == null && r.max == null) { toast(`${labels[k]}を入れてください`); return; }
+        const lo = r.min ?? r.max, hi = r.max ?? r.min;
+        if (r.def != null && (r.def < lo || r.def > hi)) { toast(`${labels[k]}の初期値は ${lo}〜${hi} の中にしてください`); return; }
+      }
+      const item = normCat({
+        id: d.id, name: f.get('name'), shop: f.get('shop'), roast: f.get('roast'), roastLabel: f.get('roastLabel'),
+        origin: f.get('origin'), acidity: n('acidity'), body: n('body'), flavor: f.get('flavor'),
+        menu, howto: f.get('howto'), ...ranges, note: f.get('note')
+      });
+      if (!item.name) { toast('豆の名前を入れてください'); return; }
+      const builtin = BEAN_CATALOG.find((b) => b.id === item.id);
+      // 組み込みの豆を、結果的に元のままで保存したときは上書きを持たない
+      const keep = !(builtin && JSON.stringify(item) === JSON.stringify(normCat(builtin)));
+      const idx = state.catalog.items.findIndex((i) => i.id === item.id);
+      if (idx >= 0) { if (keep) state.catalog.items[idx] = item; else state.catalog.items.splice(idx, 1); }
+      else if (keep) state.catalog.items.push(item);
+      state.catalog.hidden = state.catalog.hidden.filter((x) => x !== item.id);
+      if (isNew && catShop && item.shop !== catShop) catShop = '';
+      save(); renderCatalog();
+      closeSheet('rec-sheet');
       toast('保存しました');
     });
-    $('#rec-sheet').scrollTop = 0;
   }
 
   // =====================================================================
@@ -1439,7 +1653,7 @@
       steps: [
         ['挽き目を1目盛細かく', '豆を挽いている最中に、つまみを1目盛だけ回す。2杯以上いれてから判断', 'grind'],
         ['温度を+1', '最高はレベル4', 'temp'],
-        ['抽出量を減らす(−20mL目安)', 'エスプレッソは1杯ボタンに記憶し直す。ジャポーネは途中で止める', 'volume']
+        ['抽出量を減らす(−20mL目安)', 'エスプレッソ・ラテだけ。1杯ボタンに記憶し直す(ジャポーネは量が固定なので飛ばす)', 'volume']
       ]
     },
     {
@@ -1447,14 +1661,14 @@
       steps: [
         ['挽き目を1目盛粗く', '豆を挽いている最中に、つまみを1目盛だけ回す。2杯以上いれてから判断', 'grind'],
         ['温度を−1', '最低はレベル1', 'temp'],
-        ['抽出量を増やす(+20mL目安)', 'エスプレッソは1杯ボタンに記憶し直す。ジャポーネは抽出後すぐ足す', 'volume']
+        ['抽出量を増やす(+20mL目安)', 'エスプレッソ・ラテだけ。1杯ボタンに記憶し直す(ジャポーネは量が固定なので飛ばす)', 'volume']
       ]
     },
     {
       key: 'body', label: '😐 コクが足りない', cause: '豆の量が足りない',
       steps: [
         ['濃さを+1', 'ダイヤルをMAX側へ少し回す', 'strength'],
-        ['抽出量を減らす', 'エスプレッソは1杯ボタンに記憶し直す', 'volume']
+        ['抽出量を減らす', 'エスプレッソ・ラテだけ。1杯ボタンに記憶し直す(ジャポーネは量が固定なので飛ばす)', 'volume']
       ]
     },
     {
@@ -1506,7 +1720,7 @@
     $('#shop-names').innerHTML = shops.map((n) => `<option value="${esc(n)}">`).join('');
     renderV1Area();
     if (!state.beans.length) {
-      $('#bean-list').innerHTML = `<div class="empty">まだ記録がありません。<br>「初期設定」タブで豆を選んで始めるか、<br>上のボタンから記録してください。</div>`;
+      $('#bean-list').innerHTML = `<div class="empty">まだ記録がありません。<br>「豆の図鑑」や「初期設定」タブで豆を選んで始めるか、<br>上のボタンから記録してください。</div>`;
       return;
     }
     const latestKey = (b) => { const l = brewsOf(b.id)[0]; return l ? brewSortKey(l) : (b.createdAt || ''); };
@@ -1546,7 +1760,8 @@
     openSheet('bean-sheet');
   }
   function settingsSummary(r) {
-    return `${esc(r.menu)}・挽き目${r.grind ?? '-'}・温度${r.temp ?? '-'}・濃さ${r.strength ? STRENGTH_LABELS[r.strength] : '-'}・${r.volume ? r.volume + 'mL' : '量 -'}`;
+    const vol = hasVolume(r.menu) ? `・${r.volume ? r.volume + 'mL' : '量 -'}` : '';
+    return `${esc(r.menu)}・挽き目${r.grind ?? '-'}・温度${r.temp ?? '-'}・濃さ${r.strength ? STRENGTH_LABELS[r.strength] : '-'}${vol}`;
   }
   function suggestionCard(bean) {
     const s = suggest(bean);
@@ -1606,7 +1821,8 @@
       chipDiff(r, prev, 'grind', '挽き目 ', (x) => x.grind ?? '-'),
       chipDiff(r, prev, 'temp', '温度 ', (x) => x.temp ?? '-'),
       chipDiff(r, prev, 'strength', '濃さ ', (x) => (x.strength ? STRENGTH_LABELS[x.strength] : '-')),
-      chipDiff(r, prev, 'volume', '量 ', (x) => (x.volume ? x.volume + 'mL' : '-'))
+      // カフェ・ジャポーネの記録は抽出量を出さない。1つ前がジャポーネなら比べずに今の値だけ出す
+      hasVolume(r.menu) ? chipDiff(r, prev && hasVolume(prev.menu) ? prev : null, 'volume', '量 ', (x) => (x.volume ? x.volume + 'mL' : '-')) : ''
     ].join('');
     const taste = tasteText(r);
     return `<div class="entry">
@@ -1783,6 +1999,10 @@
     stepperView($('#f-grind'), `${d.grind}<small>${d.grind === gMid ? '初期値' : d.grind < gMid ? '細かめ' : '粗め'}${d.grind === gmin || d.grind === gmax ? '・端' : ''}</small>`);
     stepperView($('#f-temp'), `レベル${d.temp}<small>${TEMP_LABELS[d.temp]}</small>`);
     stepperView($('#f-strength'), `${d.strength}<small>${STRENGTH_LABELS[d.strength]}</small>`);
+    // カフェ・ジャポーネは量を設定できないので入力欄を出さない(値が入っていても消さずに持っておく)
+    const withVol = hasVolume(d.menu);
+    $('#f-volume-field').hidden = !withVol;
+    $('#f-volume-fixed').hidden = withVol;
     const vr = volRange(d.menu);
     $('#f-volume').innerHTML = `<button type="button" data-d="-1" aria-label="減らす">−</button>
       <input type="number" inputmode="numeric" min="${vr.min}" max="${vr.max}" placeholder="未入力" value="${d.volume ?? ''}" id="f-volume-input">
@@ -1894,7 +2114,7 @@
   $('#brew-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const volInput = $('#f-volume-input');
-    if (volInput && volInput.value !== '') {
+    if (hasVolume(form.data.menu) && volInput && volInput.value !== '') {
       const v = parseInt(volInput.value, 10);
       form.data.volume = Number.isFinite(v) ? clamp(v, 10, 400) : null;
     }
@@ -1913,9 +2133,11 @@
     if (!beanId) { toast('豆を選んでください'); return; }
     const old = form.editingId ? state.brews.find((x) => x.id === form.editingId) : null;
     const d = form.data;
+    // ジャポーネ: 新しい記録には抽出量を入れない。編集のときは前から入っていた値をそのまま残す(表示はしない)
+    const volume = hasVolume(d.menu) ? (d.volume ?? null) : (old ? old.volume ?? null : null);
     const rec = normBrew({
       id: form.editingId || newId(), beanId, date: $('#f-date').value || today(),
-      menu: d.menu, grind: d.grind, temp: d.temp, strength: d.strength, volume: d.volume ?? null,
+      menu: d.menu, grind: d.grind, temp: d.temp, strength: d.strength, volume,
       acid: d.acid, bitter: d.bitter, body: d.body, aroma: d.aroma, issue: d.issue,
       rating: d.rating || 0, memo: $('#f-memo').value.trim(),
       createdAt: old ? old.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -1993,9 +2215,9 @@
   // バックアップ・設定・サンプル
   // =====================================================================
   $('#export-btn').addEventListener('click', () => {
-    downloadJSON({ app: 'coffee-note', version: 2, exportedAt: new Date().toISOString(), settings: state.settings, beans: state.beans, brews: state.brews, recs: state.recs },
+    downloadJSON({ app: 'coffee-note', version: 2, exportedAt: new Date().toISOString(), settings: state.settings, beans: state.beans, brews: state.brews, catalog: state.catalog },
       `coffee-note-${today()}.json`);
-    toast(`豆${state.beans.length}種類・${state.brews.length}杯を書き出しました`);
+    toast(`豆${state.beans.length}種類・${state.brews.length}杯・図鑑の変更${state.catalog.items.length + state.catalog.hidden.length}件を書き出しました`);
   });
   $('#import-btn').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', async (e) => {
@@ -2004,11 +2226,12 @@
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      let beans, brews, recs = null, settings = null;
+      let beans, brews, catalog = null, settings = null;
       if (data && data.version === 2 && Array.isArray(data.beans) && Array.isArray(data.brews)) {
         beans = data.beans.filter((b) => b && b.id && b.name);
         brews = data.brews.filter((r) => r && r.id && r.beanId).map(normBrew);
-        recs = Array.isArray(data.recs) ? data.recs : null;
+        // 豆の図鑑: 新しい形(catalog)か、前の版の「おすすめの豆」(recs)
+        catalog = data.catalog ? normCatalogState(data.catalog) : Array.isArray(data.recs) ? migrateRecs(data.recs) : null;
         settings = data.settings || null;
       } else {
         const list = Array.isArray(data) ? data : data && data.records;
@@ -2025,11 +2248,11 @@
       const rmap = new Map(state.brews.map((r) => [r.id, r]));
       brews.forEach((r) => rmap.set(r.id, r));
       state.brews = [...rmap.values()].filter((r) => bmap.has(r.beanId));
-      if (recs && confirm('ファイルに入っている「おすすめの豆」も読み込みますか？(今のおすすめは置き換わります)')) state.recs = recs;
+      if (catalog && confirm('ファイルに入っている「豆の図鑑」(追加・編集・削除した豆)も読み込みますか？(今の図鑑の変更は置き換わります)')) state.catalog = catalog;
       if (settings && settings.grindMin != null) state.settings = { ...state.settings, ...settings };
       state.beans.forEach((b) => updateBest(b.id));
       save();
-      renderBeanList(); renderRecs(); loadSettingsInputs();
+      renderBeanList(); renderCatalog(); loadSettingsInputs();
       toast(`${brews.length}杯を読み込みました`);
     } catch {
       alert('読み込めませんでした。このアプリで書き出したJSONファイルを選んでください。');
@@ -2127,17 +2350,22 @@
     $('#banner').innerHTML = `<div class="note ok">v1の記録${migrationInfo.records}件を、豆${migrationInfo.beans}種類の記録として引き継ぎました。変換前のデータはJSONファイルに書き出してあります(ダウンロードを確認してください)。保存されていなければ「豆の記録」タブの下から、もう一度書き出せます。
       <button class="link-btn" id="banner-close">閉じる</button></div>`;
     $('#banner-close').addEventListener('click', () => { $('#banner').innerHTML = ''; });
+  } else if (preV3Backup) {
+    $('#banner').innerHTML = `<div class="note ok">アプリを更新しました(豆の図鑑タブを追加)。念のため、更新前のデータ(豆${(preV3Backup.beans || []).length}種類・${(preV3Backup.brews || []).length}杯)をJSONファイルに書き出しました。記録はそのまま残っています。
+      <br><button class="link-btn" id="banner-backup">更新前のデータをもう一度書き出す</button> <button class="link-btn" id="banner-close">閉じる</button></div>`;
+    $('#banner-backup').addEventListener('click', () => downloadJSON(backupFileOf(preV3Backup), `coffee-note-backup-${today()}.json`));
+    $('#banner-close').addEventListener('click', () => { $('#banner').innerHTML = ''; });
   }
   state.beans.forEach((b) => updateBest(b.id));
   save();
-  renderRecs();
+  renderStartMenu();
   renderRoastChoices();
   renderSymptoms();
   renderBeanList();
   loadSettingsInputs();
 
   // 確認用(ブラウザの開発ツールから使う)
-  window.__coffee = { get state() { return state; }, suggest, preference, actionText, GUIDES, sampleData, convertV1 };
+  window.__coffee = { get state() { return state; }, suggest, preference, actionText, GUIDES, sampleData, convertV1, catalogList, migrateRecs, normCat };
 })();
 </script>
 </body>
